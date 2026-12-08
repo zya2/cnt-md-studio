@@ -1,0 +1,77 @@
+// gl_loader.cpp
+#include "gl_loader.h"
+
+#define GL_DEFINE(ret, name, args) PFN_##name name = nullptr;
+GL_DEFINE(void, glViewport, (GLint, GLint, GLsizei, GLsizei))
+GL_DEFINE(void, glClearColor, (GLfloat, GLfloat, GLfloat, GLfloat))
+GL_DEFINE(void, glClear, (GLbitfield))
+GL_DEFINE(void, glEnable, (GLenum))
+GL_DEFINE(void, glDisable, (GLenum))
+GL_DEFINE(void, glBlendFunc, (GLenum, GLenum))
+GL_DEFINE(void, glCullFace, (GLenum))
+GL_DEFINE(void, glGenBuffers, (GLsizei, GLuint*))
+GL_DEFINE(void, glBindBuffer, (GLenum, GLuint))
+GL_DEFINE(void, glBufferData, (GLenum, GLsizeiptr, const GLvoid*, GLenum))
+GL_DEFINE(void, glBufferSubData, (GLenum, GLintptr, GLsizeiptr, const GLvoid*))
+GL_DEFINE(void, glDeleteBuffers, (GLsizei, const GLuint*))
+GL_DEFINE(void, glGenVertexArrays, (GLsizei, GLuint*))
+GL_DEFINE(void, glBindVertexArray, (GLuint))
+GL_DEFINE(void, glDeleteVertexArrays, (GLsizei, const GLuint*))
+GL_DEFINE(void, glVertexAttribPointer, (GLuint, GLint, GLenum, GLboolean, GLsizei, const GLvoid*))
+GL_DEFINE(void, glVertexAttribIPointer, (GLuint, GLint, GLenum, GLsizei, const GLvoid*))
+GL_DEFINE(void, glEnableVertexAttribArray, (GLuint))
+GL_DEFINE(void, glDisableVertexAttribArray, (GLuint))
+GL_DEFINE(void, glVertexAttribDivisor, (GLuint, GLuint))
+GL_DEFINE(GLuint, glCreateShader, (GLenum))
+GL_DEFINE(void, glShaderSource, (GLuint, GLsizei, const GLchar* const*, const GLint*))
+GL_DEFINE(void, glCompileShader, (GLuint))
+GL_DEFINE(void, glGetShaderiv, (GLuint, GLenum, GLint*))
+GL_DEFINE(void, glGetShaderInfoLog, (GLuint, GLsizei, GLsizei*, GLchar*))
+GL_DEFINE(void, glDeleteShader, (GLuint))
+GL_DEFINE(GLuint, glCreateProgram, (void))
+GL_DEFINE(void, glAttachShader, (GLuint, GLuint))
+GL_DEFINE(void, glLinkProgram, (GLuint))
+GL_DEFINE(void, glGetProgramiv, (GLuint, GLenum, GLint*))
+GL_DEFINE(void, glGetProgramInfoLog, (GLuint, GLsizei, GLsizei*, GLchar*))
+GL_DEFINE(void, glUseProgram, (GLuint))
+GL_DEFINE(void, glDeleteProgram, (GLuint))
+GL_DEFINE(GLint, glGetUniformLocation, (GLuint, const GLchar*))
+GL_DEFINE(void, glUniform1i, (GLint, GLint))
+GL_DEFINE(void, glUniform1f, (GLint, GLfloat))
+GL_DEFINE(void, glUniform3f, (GLint, GLfloat, GLfloat, GLfloat))
+GL_DEFINE(void, glUniformMatrix4fv, (GLint, GLsizei, GLboolean, const GLfloat*))
+GL_DEFINE(void, glGenTextures, (GLsizei, GLuint*))
+GL_DEFINE(void, glBindTexture, (GLenum, GLuint))
+GL_DEFINE(void, glTexBuffer, (GLenum, GLenum, GLuint))
+GL_DEFINE(void, glActiveTexture, (GLenum))
+GL_DEFINE(void, glDeleteTextures, (GLsizei, const GLuint*))
+GL_DEFINE(void, glDrawElementsInstanced, (GLenum, GLsizei, GLenum, const GLvoid*, GLsizei))
+GL_DEFINE(void, glDrawArrays, (GLenum, GLint, GLsizei))
+GL_DEFINE(void, glReadPixels, (GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, GLvoid*))
+GL_DEFINE(void, glPixelStorei, (GLenum, GLint))
+GL_DEFINE(GLenum, glGetError, (void))
+#undef GL_DEFINE
+
+bool gl_load(void* (*get_proc)(const char*)) {
+    bool ok = true;
+#define GL_LOAD(name) \
+    name = (PFN_##name)get_proc(#name); \
+    if (!name) ok = false;
+    GL_LOAD(glViewport) GL_LOAD(glClearColor) GL_LOAD(glClear) GL_LOAD(glEnable)
+    GL_LOAD(glDisable) GL_LOAD(glBlendFunc) GL_LOAD(glCullFace) GL_LOAD(glGenBuffers)
+    GL_LOAD(glBindBuffer) GL_LOAD(glBufferData) GL_LOAD(glBufferSubData) GL_LOAD(glDeleteBuffers)
+    GL_LOAD(glGenVertexArrays) GL_LOAD(glBindVertexArray) GL_LOAD(glDeleteVertexArrays)
+    GL_LOAD(glVertexAttribPointer) GL_LOAD(glVertexAttribIPointer)
+    GL_LOAD(glEnableVertexAttribArray) GL_LOAD(glDisableVertexAttribArray)
+    GL_LOAD(glVertexAttribDivisor) GL_LOAD(glCreateShader) GL_LOAD(glShaderSource)
+    GL_LOAD(glCompileShader) GL_LOAD(glGetShaderiv) GL_LOAD(glGetShaderInfoLog)
+    GL_LOAD(glDeleteShader) GL_LOAD(glCreateProgram) GL_LOAD(glAttachShader)
+    GL_LOAD(glLinkProgram) GL_LOAD(glGetProgramiv) GL_LOAD(glGetProgramInfoLog)
+    GL_LOAD(glUseProgram) GL_LOAD(glDeleteProgram) GL_LOAD(glGetUniformLocation)
+    GL_LOAD(glUniform1i) GL_LOAD(glUniform1f) GL_LOAD(glUniform3f) GL_LOAD(glUniformMatrix4fv)
+    GL_LOAD(glGenTextures) GL_LOAD(glBindTexture) GL_LOAD(glTexBuffer) GL_LOAD(glActiveTexture)
+    GL_LOAD(glDeleteTextures) GL_LOAD(glDrawElementsInstanced) GL_LOAD(glDrawArrays)
+    GL_LOAD(glReadPixels) GL_LOAD(glPixelStorei) GL_LOAD(glGetError)
+#undef GL_LOAD
+    return ok;
+}
