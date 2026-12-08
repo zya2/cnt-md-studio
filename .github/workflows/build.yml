@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -A x64
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Selftest (console)
+        run: .\build\Release\cnt-selftest.exe
+      - name: Selftest (app --selftest)
+        run: |
+          .\build\Release\cnt-md-studio.exe --selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Content .\build\Release\selftest.log
+      - name: Package
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item .\build\Release\cnt-md-studio.exe dist\
+          Copy-Item README.md dist\
+          Copy-Item DESIGN.md dist\
+          Copy-Item LICENSE dist\
+          Compress-Archive -Path dist\* -DestinationPath cnt-md-studio-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cnt-md-studio-windows-x64
+          path: cnt-md-studio-windows-x64.zip
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: cnt-md-studio-windows-x64.zip
+          generate_release_notes: true
+
+  linux-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install POCL (OpenCL CPU device for kernel validation)
+        run: sudo apt-get update && sudo apt-get install -y pocl
+      - name: Configure
+        run: cmake -S . -B build -DCNT_BUILD_GUI=OFF
+      - name: Build
+        run: cmake --build build
+      - name: Selftest (with OpenCL kernel validation via POCL)
+        run: CNT_OPENCL_ALLOW_CPU=1 ./build/cnt-selftest
