@@ -30,9 +30,25 @@ else()
 endif()
 
 include(FetchContent)
-FetchContent_Declare(opencl_headers
-  URL https://github.com/KhronosGroup/OpenCL-Headers/archive/refs/tags/v2023.04.17.tar.gz)
-FetchContent_MakeAvailable(opencl_headers)
+# OpenCL headers are fetched as a plain archive (no add_subdirectory): the
+# upstream CMakeLists declares an old cmake_minimum_required that CMake 4
+# rejects. Only the CL/ headers are needed.
+set(OPENCL_HEADERS_DIR ${CMAKE_BINARY_DIR}/third_party/opencl-headers)
+if(NOT EXISTS ${OPENCL_HEADERS_DIR}/CL/cl.h)
+  file(DOWNLOAD
+    https://github.com/KhronosGroup/OpenCL-Headers/archive/refs/tags/v2023.04.17.tar.gz
+    ${CMAKE_BINARY_DIR}/opencl-headers.tar.gz
+    STATUS opencl_dl_status)
+  list(GET opencl_dl_status 0 opencl_dl_code)
+  if(NOT opencl_dl_code EQUAL 0)
+    message(FATAL_ERROR "OpenCL headers download failed: ${opencl_dl_status}")
+  endif()
+  file(ARCHIVE_EXTRACT INPUT ${CMAKE_BINARY_DIR}/opencl-headers.tar.gz
+       DESTINATION ${CMAKE_BINARY_DIR}/third_party)
+  file(RENAME ${CMAKE_BINARY_DIR}/third_party/OpenCL-Headers-2023.04.17
+              ${OPENCL_HEADERS_DIR})
+endif()
+set(opencl_headers_SOURCE_DIR ${OPENCL_HEADERS_DIR})
 
 add_executable(cnt-selftest tests/selftest.cpp src/md_engine.cpp src/opencl_engine.cpp)
 target_compile_definitions(cnt-selftest PRIVATE CNT_SELFTEST_MAIN)
