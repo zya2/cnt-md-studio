@@ -670,7 +670,7 @@ static bool load_japanese_font(ImGuiIO& io) {
     return false;
 }
 
-int main(int argc, char** argv) {
+int run_app(int argc, char** argv) {
     g_exe_dir = fs::absolute(fs::path(argv[0])).parent_path();
     if (argc > 1 && std::strcmp(argv[1], "--selftest") == 0) {
         fs::path log_path = g_exe_dir / "selftest.log";
@@ -821,3 +821,12 @@ int main(int argc, char** argv) {
     log_msg("終了");
     return 0;
 }
+
+int main(int argc, char** argv) { return run_app(argc, argv); }
+
+#ifdef _WIN32
+#include <windows.h>
+// WIN32-subsystem entry point (no console window). __argc/__argv are
+// provided by the MSVC/MinGW CRT.
+int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) { return run_app(__argc, __argv); }
+#endif
